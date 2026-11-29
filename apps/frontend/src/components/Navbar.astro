@@ -4,19 +4,19 @@ interface Props {
 }
 ---
 
-<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-white/10 bg-navy/95 text-white backdrop-blur">
   <div class="mx-auto flex max-w-[1088px] items-center justify-between px-4 py-3.5 sm:px-6">
     <div class="flex items-center gap-6">
-      <a href="/" class="flex items-center focus:outline-none" aria-label="Beranda Novella.id">
-        <img src="/images/logo.png" alt="Novella.id Logo" class="h-9 w-auto object-contain" />
+      <a href="/" class="flex items-center rounded-xl bg-white px-2.5 py-1 shadow-xs focus:outline-none" aria-label="Beranda Novella.id">
+        <img src="/images/logo.png" alt="Novella.id Logo" class="h-8 w-auto object-contain" />
       </a>
-      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
-        <a href="/#cara-kerja" class="transition-colors hover:text-navy">Cara Kerja</a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-200">
+        <a href="/#cara-kerja" class="transition-colors hover:text-amber-300">Cara Kerja</a>
         <a
           href="https://buku.novella.id"
           target="_blank"
           rel="noopener noreferrer"
-          class="transition-colors hover:text-navy"
+          class="transition-colors hover:text-amber-300"
         >
           Katalog Buku
         </a>
@@ -29,7 +29,7 @@ interface Props {
         <div id="nav-guest-links" class="flex items-center">
           <a
             href="/login"
-            class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-navy hover:text-navy transition-colors"
+            class="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-bold text-white hover:border-white hover:bg-white/20 transition-colors"
           >
             Masuk
           </a>
@@ -153,8 +153,11 @@ interface Props {
 
       <!-- CTA -->
       <a
-        href="/portal"
-        class="rounded-full bg-orange px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-orange-hover whitespace-nowrap"
+        href="https://wa.me/6289629625458?text=Halo%20CS%20Novella.id%2C%20saya%20ingin%20menerbitkan%20buku."
+        data-wa-text="Halo CS Novella.id, saya ingin menerbitkan buku."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="dynamic-wa-link rounded-full bg-orange px-5 py-2.5 text-sm font-extrabold text-navy shadow-sm transition-colors hover:bg-orange-hover whitespace-nowrap"
       >
         Terbitkan Buku
       </a>
@@ -166,7 +169,7 @@ interface Props {
         aria-label="Buka Menu"
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
-        class="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-navy hover:bg-slate-50 transition-colors cursor-pointer"
+        class="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
       >
         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -239,7 +242,13 @@ interface Props {
   </div>
 
   <div class="border-t border-slate-100 p-4 space-y-2">
-    <a href="/portal" class="block w-full rounded-xl bg-orange py-3 text-center text-sm font-extrabold text-white shadow-sm hover:bg-orange-hover">
+    <a
+      href="https://wa.me/6289629625458?text=Halo%20CS%20Novella.id%2C%20saya%20ingin%20menerbitkan%20buku."
+      data-wa-text="Halo CS Novella.id, saya ingin menerbitkan buku."
+      target="_blank"
+      rel="noopener noreferrer"
+      class="dynamic-wa-link block w-full rounded-xl bg-orange py-3 text-center text-sm font-extrabold text-navy shadow-sm hover:bg-orange-hover"
+    >
       Terbitkan Buku
     </a>
     <button id="mobile-logout-btn" type="button" class="hidden w-full rounded-xl border border-rose-200 py-2 text-center text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">

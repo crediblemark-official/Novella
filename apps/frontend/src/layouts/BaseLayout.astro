@@ -48,17 +48,17 @@ const {
 
     <!-- Footer (Hanya muncul di halaman publik / landing luar) -->
     {showFooter && (
-      <footer class="border-t border-slate-200/80 bg-white py-8 text-slate-600">
+      <footer class="border-t border-white/10 bg-[#0B1733] py-8 text-slate-300">
         <div class="mx-auto max-w-[1088px] px-4 sm:px-6">
           <div class="flex flex-col items-center gap-5 md:flex-row md:items-center md:justify-between">
-            <nav aria-label="Navigasi Footer" class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-sm sm:text-[15px] font-semibold text-slate-700">
-              <a href="/tentang-kami" class="hover:text-navy transition-colors">Tentang Kami</a>
-              <span class="text-slate-300 select-none" aria-hidden="true">|</span>
-              <a href="/syarat-ketentuan" class="hover:text-navy transition-colors">Syarat &amp; Ketentuan</a>
-              <span class="text-slate-300 select-none" aria-hidden="true">|</span>
-              <a href="/kebijakan-privasi" class="hover:text-navy transition-colors">Kebijakan Privasi</a>
-              <span class="text-slate-300 select-none" aria-hidden="true">|</span>
-              <a href="https://wa.me/6289629625458" target="_blank" rel="noopener noreferrer" class="dynamic-wa-link hover:text-navy transition-colors">Kontak</a>
+            <nav aria-label="Navigasi Footer" class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-sm sm:text-[15px] font-semibold text-slate-200">
+              <a href="/tentang-kami" class="hover:text-amber-300 transition-colors">Tentang Kami</a>
+              <span class="text-white/20 select-none" aria-hidden="true">|</span>
+              <a href="/syarat-ketentuan" class="hover:text-amber-300 transition-colors">Syarat &amp; Ketentuan</a>
+              <span class="text-white/20 select-none" aria-hidden="true">|</span>
+              <a href="/kebijakan-privasi" class="hover:text-amber-300 transition-colors">Kebijakan Privasi</a>
+              <span class="text-white/20 select-none" aria-hidden="true">|</span>
+              <a href="https://wa.me/6289629625458" target="_blank" rel="noopener noreferrer" class="dynamic-wa-link hover:text-amber-300 transition-colors">Kontak</a>
             </nav>
 
             <div class="flex items-center justify-center gap-3 shrink-0">
@@ -99,21 +99,21 @@ const {
             </div>
           </div>
 
-          <div class="my-6 border-t border-slate-200/80"></div>
+          <div class="my-6 border-t border-white/10"></div>
 
           <div class="flex flex-col items-center gap-3 text-center text-xs md:flex-row md:items-center md:justify-between md:text-left">
-            <div class="hidden md:flex flex-wrap items-center gap-2 text-slate-600">
-              <span class="font-extrabold tracking-tight text-navy">novella<span class="text-orange">.id</span></span>
-              <span class="text-slate-300">&middot;</span>
-              <span id="footer-tagline" class="font-bold text-navy uppercase tracking-wide text-[11px]">Penerbit Karya Sastra Nusantara</span>
-              <span class="text-slate-300">|</span>
-              <span class="inline-flex items-center gap-1.5 text-slate-500">
-                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <div class="hidden md:flex flex-wrap items-center gap-2 text-slate-300">
+              <span class="font-extrabold tracking-tight text-white">novella<span class="text-orange">.id</span></span>
+              <span class="text-white/25">&middot;</span>
+              <span id="footer-tagline" class="font-bold text-amber-300 uppercase tracking-wide text-[11px]">Penerbit Karya Sastra Nusantara</span>
+              <span class="text-white/25">|</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                 Layanan Aktif
               </span>
             </div>
 
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-slate-400">
               Copyright &copy; {new Date().getFullYear()} Novella.id. All Rights Reserved.
             </p>
           </div>

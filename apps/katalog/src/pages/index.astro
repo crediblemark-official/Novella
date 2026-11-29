@@ -4,16 +4,17 @@ import CatalogLayout from '../layouts/CatalogLayout.astro';
 
 <CatalogLayout>
   <!-- Hero & Search Bar -->
-  <section class="border-b border-slate-200/80 bg-slate-50/60 py-10 sm:py-14">
-    <div class="mx-auto max-w-[1080px] px-4 sm:px-6">
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#0D1C3D] via-navy to-[#1B3A7A] py-10 sm:py-14 text-white">
+    <div class="pointer-events-none absolute inset-0" style="background-image: radial-gradient(circle at 20% 20%, rgba(245, 148, 30, 0.14), transparent 45%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.14), transparent 45%);" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-[1080px] px-4 sm:px-6">
       <div class="mx-auto max-w-2xl text-center space-y-3.5">
-        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/70 bg-amber-50 px-3.5 py-1 text-xs sm:text-[13px] font-extrabold tracking-wide text-[#B45309]">
+        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-400/15 px-3.5 py-1 text-xs sm:text-[13px] font-extrabold tracking-wide text-amber-300">
           <span>Etalase Resmi Novella.id</span>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-navy sm:text-4xl sm:leading-[1.15]">
+        <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
           Katalog Karya Penulis Nusantara
         </h1>
-        <p class="text-sm leading-relaxed text-slate-700 sm:text-base">
+        <p class="text-sm leading-relaxed text-slate-200 sm:text-base">
           Temukan novel sastra, kumpulan cerpen, antologi puisi, dan non-fiksi yang lahir bersama Novella.id.
         </p>
 
@@ -33,7 +34,7 @@ import CatalogLayout from '../layouts/CatalogLayout.astro';
               id="catalog-search"
               type="search"
               placeholder="Cari judul, penulis, atau ISBN..."
-              class="w-full min-h-[44px] rounded-full border border-slate-300 bg-white py-2.5 pl-11 pr-5 text-[15px] font-medium text-navy shadow-2xs transition-all placeholder:text-slate-600 focus:border-navy focus:outline-none focus:ring-4 focus:ring-navy/10"
+              class="w-full min-h-[44px] rounded-full border border-white/20 bg-white py-2.5 pl-11 pr-5 text-[15px] font-medium text-navy shadow-lg transition-all placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-400/25"
             />
           </div>
         </div>
@@ -96,24 +97,24 @@ import CatalogLayout from '../layouts/CatalogLayout.astro';
   </section>
 
   <!-- Cross-Domain CTA Banner -->
-  <section class="border-t border-slate-200/80 bg-slate-50/70 py-12">
+  <section class="bg-gradient-to-b from-navy to-[#0D1C3D] py-12 text-white">
     <div class="mx-auto max-w-[1080px] px-4 text-center sm:px-6">
-      <h2 class="text-xl font-extrabold tracking-tight text-navy sm:text-2xl">Punya Naskah Siap Terbit?</h2>
-      <p class="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-700 sm:text-base">
-        Hitung estimasi biaya cetak secara transparan mulai Rp 150.000 di portal penerbitan Novella.id.
+      <h2 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">Punya Naskah Siap Terbit?</h2>
+      <p class="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-slate-200 sm:text-base">
+        Hitung estimasi biaya cetak secara transparan mulai Rp 150.000 di portal simulasi harga Novella.id.
       </p>
       <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
         <a
-          href="https://novella.id/portal"
-          class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-orange px-6 py-2.5 text-[13px] font-extrabold text-white shadow-sm transition-all hover:bg-orange-hover hover:scale-[1.02] active:scale-[0.98]"
+          href="https://novella.id/portal/kalkulator"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-orange px-6 py-2.5 text-[13px] font-extrabold text-navy shadow-sm transition-all hover:bg-orange-hover hover:scale-[1.02] active:scale-[0.98]"
         >
-          Terbitkan Sekarang
+          Hitung Biaya Cetak
         </a>
         <a
           href="https://novella.id"
-          class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-navy px-6 py-2.5 text-[13px] font-extrabold text-navy transition-colors hover:bg-navy hover:text-white"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-white/80 bg-white/10 px-6 py-2.5 text-[13px] font-extrabold text-white transition-colors hover:bg-white hover:text-navy"
         >
-          Cara Kerja
+          Beranda Novella.id
         </a>
       </div>
     </div>

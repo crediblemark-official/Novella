@@ -161,8 +161,8 @@ export function initAdminController() {
     if (!matched) return;
     mainTabs.forEach((t) => {
       const on = t.getAttribute('data-main-tab') === target;
-      ['bg-navy', 'text-white', 'font-bold'].forEach((c) => t.classList.toggle(c, on));
-      ['text-slate-600', 'font-semibold', 'hover:bg-slate-100'].forEach((c) => t.classList.toggle(c, !on));
+      ['bg-orange', 'text-navy', 'font-extrabold'].forEach((c) => t.classList.toggle(c, on));
+      ['text-slate-200', 'font-semibold', 'hover:bg-white/10', 'hover:text-white'].forEach((c) => t.classList.toggle(c, !on));
     });
     panels.forEach((p) => p.classList.add('hidden'));
     document.getElementById(`panel-${target}`)?.classList.remove('hidden');

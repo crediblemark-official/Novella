@@ -130,6 +130,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     // Google OAuth Sign-up
     document.getElementById('btn-google-signup').addEventListener('click', async () => {
+      localStorage.removeItem('novella_auth_user');
       const callbackUrl = window.location.origin + '/portal';
       try {
         const res = await fetch(`${API_BASE}/auth/sign-in/social`, {

@@ -85,7 +85,9 @@ function applyUserSession(user: any) {
   document.getElementById('portal-main-content')?.classList.remove('hidden');
 
   const isEditing = typeof window !== 'undefined' && window.location.search.includes('edit_profile=1');
-  if (!isEditing) {
+  const hasPhone = Boolean(typeof merged.phone === 'string' && merged.phone.trim().length >= 6);
+  const hasAddress = Boolean(typeof merged.address === 'string' && merged.address.trim().length >= 5);
+  if (hasPhone && hasAddress && !isEditing) {
     showWizard(getStepFromUrl());
     loadAuthorOrders();
     restoreDraftInputs();
@@ -163,18 +165,6 @@ export function bindAuthEvents() {
 export async function restoreSession() {
   loadDraftState();
   const PANEL_URL = typeof window !== 'undefined' && window.location.port === '4321' ? 'http://localhost:4323' : 'https://panel.novella.id';
-  const cached = localStorage.getItem(AUTH_USER_KEY);
-  if (cached) {
-    try {
-      const user = JSON.parse(cached);
-      if (user?.email) {
-        if (user.role === 'admin') { window.location.replace(PANEL_URL); return; }
-        applyUserSession(user);
-        syncUserWithDatabase(user.email);
-        return;
-      }
-    } catch { }
-  }
 
   try {
     const res = await fetch(`${API_BASE}/auth/get-session`, { credentials: 'include' });
@@ -196,12 +186,36 @@ export async function restoreSession() {
           return;
         }
 
+        // Reset stale cache if user switched accounts
+        const cachedRaw = localStorage.getItem(AUTH_USER_KEY);
+        if (cachedRaw) {
+          try {
+            const cachedUser = JSON.parse(cachedRaw);
+            if (cachedUser?.email && cachedUser.email !== fullUser.email) {
+              portalState.currentUser = null;
+            }
+          } catch { }
+        }
+
         applyUserSession(fullUser);
         return;
       }
     }
   } catch (err) {
     console.warn('Could not restore session:', err);
+  }
+
+  const cached = localStorage.getItem(AUTH_USER_KEY);
+  if (cached) {
+    try {
+      const user = JSON.parse(cached);
+      if (user?.email) {
+        if (user.role === 'admin') { window.location.replace(PANEL_URL); return; }
+        applyUserSession(user);
+        syncUserWithDatabase(user.email);
+        return;
+      }
+    } catch { }
   }
 
   window.location.replace('/login');

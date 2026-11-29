@@ -14,11 +14,13 @@ const navItems = [
 ---
 
 <!-- Desktop Docked Sidebar -->
-<aside class="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen select-none">
-  <div class="h-14 px-4 border-b border-slate-200 flex items-center justify-between gap-2">
+<aside class="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-white/10 bg-gradient-to-b from-[#0D1C3D] to-navy text-white sticky top-0 h-screen select-none">
+  <div class="h-14 px-4 border-b border-white/10 flex items-center justify-between gap-2">
     <a href="/" class="flex items-center gap-2">
-      <img src="/images/logo.png" alt="Novella.id" class="h-6 w-auto object-contain" />
-      <span class="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-slate-600">REDAKSI</span>
+      <span class="rounded-lg bg-white px-2 py-1 shadow-xs">
+        <img src="/images/logo.png" alt="Novella.id" class="h-5 w-auto object-contain" />
+      </span>
+      <span class="rounded bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-amber-300">REDAKSI</span>
     </a>
   </div>
 
@@ -28,7 +30,7 @@ const navItems = [
         type="button"
         data-main-tab={item.id}
         data-tab-label={item.label}
-        class={`admin-main-tab flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition-colors cursor-pointer ${idx === 0 ? 'bg-navy text-white font-bold' : 'text-slate-600 font-semibold hover:bg-slate-100 hover:text-navy'}`}
+        class={`admin-main-tab flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition-colors cursor-pointer ${idx === 0 ? 'bg-orange text-navy font-extrabold' : 'text-slate-200 font-semibold hover:bg-white/10 hover:text-white'}`}
       >
         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d={item.icon} />
@@ -38,26 +40,26 @@ const navItems = [
     ))}
   </nav>
 
-  <div class="p-3 border-t border-slate-200 space-y-2">
-    <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70">
-      <span class="h-2 w-2 rounded-full bg-emerald-500 shrink-0"></span>
-      <span id="admin-identity-label" class="text-[11px] font-bold text-navy truncate">Staf Redaksi</span>
+  <div class="p-3 border-t border-white/10 space-y-2">
+    <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/10 border border-white/15">
+      <span class="h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="admin-identity-label" class="text-[11px] font-bold text-white truncate">Staf Redaksi</span>
     </div>
     <div class="grid grid-cols-2 gap-1.5">
-      <a href="https://novella.id/portal" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-bold text-slate-600 hover:text-navy hover:bg-slate-50 transition-colors">Portal ↗</a>
-      <button type="button" data-admin-logout class="flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer">Keluar</button>
+      <a href="https://novella.id/portal" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-lg border border-white/20 bg-white/10 py-1.5 text-[11px] font-bold text-white hover:bg-white/20 transition-colors">Portal ↗</a>
+      <button type="button" data-admin-logout class="flex items-center justify-center rounded-lg border border-rose-400/30 bg-rose-500/20 py-1.5 text-[11px] font-bold text-rose-200 hover:bg-rose-500/30 transition-colors cursor-pointer">Keluar</button>
     </div>
   </div>
 </aside>
 
 <!-- Mobile Slide-Over Drawer -->
 <div id="admin-mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
-  <div id="admin-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>
-  <div class="relative flex w-64 max-w-[80vw] h-full flex-col justify-between bg-white border-r border-slate-200 shadow-xl">
+  <div id="admin-drawer-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"></div>
+  <div class="relative flex w-64 max-w-[80vw] h-full flex-col justify-between bg-gradient-to-b from-[#0D1C3D] to-navy text-white border-r border-white/10 shadow-xl">
     <div>
-      <div class="h-14 px-4 border-b border-slate-200 flex items-center justify-between">
-        <span class="font-extrabold text-sm text-navy tracking-tight">Redaksi Novella</span>
-        <button id="btn-close-drawer" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer" aria-label="Tutup menu">
+      <div class="h-14 px-4 border-b border-white/10 flex items-center justify-between">
+        <span class="font-extrabold text-sm text-white tracking-tight">Redaksi Novella</span>
+        <button id="btn-close-drawer" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer" aria-label="Tutup menu">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
@@ -67,7 +69,7 @@ const navItems = [
             type="button"
             data-main-tab={item.id}
             data-tab-label={item.label}
-            class={`admin-main-tab flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs transition-colors cursor-pointer ${idx === 0 ? 'bg-navy text-white font-bold' : 'text-slate-600 font-semibold hover:bg-slate-100 hover:text-navy'}`}
+            class={`admin-main-tab flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs transition-colors cursor-pointer ${idx === 0 ? 'bg-orange text-navy font-extrabold' : 'text-slate-200 font-semibold hover:bg-white/10 hover:text-white'}`}
           >
             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d={item.icon} />
@@ -77,8 +79,8 @@ const navItems = [
         ))}
       </nav>
     </div>
-    <div class="p-3 border-t border-slate-200 space-y-2">
-      <button type="button" data-admin-logout class="w-full rounded-lg border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer">Keluar</button>
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <button type="button" data-admin-logout class="w-full rounded-lg border border-rose-400/30 bg-rose-500/20 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30 cursor-pointer">Keluar</button>
     </div>
   </div>
 </div>
