@@ -16,6 +16,8 @@ export interface PriceSuggestionCopies {
   newPricePerBook: number;
   label: string;
   description: string;
+  badge?: string;
+  reason?: 'tier_discount' | 'round_price';
 }
 
 export interface PriceSuggestionAddon {
@@ -61,12 +63,19 @@ export const BASE_COPIES = 5;
 export const BASE_PAGES = 100;
 export const STANDARD_SPECS = 'Sudah Termasuk: ISBN Resmi, Desain Cover, Layout Naskah, Soft Cover Ivory 230/260 gr, Lem Panas Kuat, Bookmark, Wrapping & Packing';
 
-// Matriks Resmi Tarif Cetak per Halaman Novella.id (Sesuai Spreadsheet Percetakan)
+// Matriks Resmi Tarif Cetak per Halaman Novella.id
 export const NOVELLA_PRINT_RATES: Record<string, Record<string, { standard: number; premium: number }>> = {
   BW: {
     'A6': { standard: 130, premium: 130 },
-    'A5': { standard: 250, premium: 275 },
-    'Unesco': { standard: 250, premium: 275 },
+    'A5': { standard: 300, premium: 275 },
+    'Unesco': { standard: 300, premium: 275 },
+    'B5': { standard: 550, premium: 600 },
+    'A4': { standard: 550, premium: 600 },
+  },
+  BW_DISCOUNT: {
+    'A6': { standard: 115, premium: 115 },
+    'A5': { standard: 200, premium: 225 },
+    'Unesco': { standard: 200, premium: 225 },
     'B5': { standard: 400, premium: 420 },
     'A4': { standard: 400, premium: 420 },
   },
@@ -125,17 +134,35 @@ export const ADDON_PRICES: Record<string, number> = {
   'Pembatas Buku Custom': 25_000,
 };
 
-export function resolvePaperRate(paper: string = 'bp57', printType: 'BW' | 'FC', cat: string) {
+export function resolvePaperRate(paper: string = 'bp57', printType: 'BW' | 'FC', cat: string, copies: number = 5) {
   const isBP = paper === 'bp57' || paper === 'bp72' || paper.toLowerCase().includes('bp') || paper.toLowerCase().includes('bookpaper');
   const isHeavy = paper === 'bp72' || paper === 'hvs80' || paper === 'premium';
-  let rate = 250;
+  const isDiscount = copies >= 50;
+  let rate = 300;
   if (printType === 'FC') {
     rate = cat === 'A6' ? 350 : cat === 'B5' ? (isBP ? 1100 : 1050) : (isBP ? 550 : 520);
+  } else if (isDiscount) {
+    rate = cat === 'A6' ? 115 : cat === 'B5' ? (isHeavy ? 420 : 400) : (isHeavy ? 225 : 200);
   } else {
-    rate = cat === 'A6' ? 130 : cat === 'B5' ? (isHeavy ? 420 : 400) : (isHeavy ? 275 : 250);
+    rate = cat === 'A6' ? 130 : cat === 'B5' ? (isHeavy ? 600 : 550) : (isHeavy ? 275 : 300);
   }
   const label = isBP ? (isHeavy ? 'Bookpaper 72 gr' : 'Bookpaper 57 gr') : (isHeavy ? 'HVS 80 gr' : 'HVS 70 gr');
-  return { rate, label, isHeavy, isBP };
+  return { rate, label, isHeavy, isBP, isDiscount };
+}
+
+function computeBookPricing(
+  pages: number,
+  copies: number,
+  paperType: string,
+  printType: 'BW' | 'FC',
+  cat: string,
+  isHardCover: boolean,
+  hardCoverRate: number,
+) {
+  const { rate, label: paperLabel } = resolvePaperRate(paperType, printType, cat, copies);
+  const pageRate = isHardCover ? Math.max(50, rate - (printType === 'FC' ? 50 : 10)) : rate;
+  const costPerBook = (pages * pageRate) + hardCoverRate;
+  return { pageRate, paperLabel, costPerBook };
 }
 
 export function calculatePrice(params: PricingParams): PricingResult {
@@ -145,18 +172,24 @@ export function calculatePrice(params: PricingParams): PricingResult {
   const cat = (sizeKey === 'B5' || sizeKey === 'A4') ? 'B5' : (sizeKey === 'A6' || sizeKey === 'A6 Saku') ? 'A6' : 'A5';
   const sizeConfig = BOOK_SIZES[sizeKey] || BOOK_SIZES['A5']!;
   const printType = (params.printType === 'FC' ? 'FC' : 'BW') as 'BW' | 'FC';
+  const paperType = params.paperType || 'bp57';
   const isHardCover = params.coverType === 'Hard Cover';
-
-  const { rate, label: paperLabel } = resolvePaperRate(params.paperType || 'bp57', printType, cat);
-  let pageRate = isHardCover ? Math.max(50, rate - (printType === 'FC' ? 50 : 10)) : rate;
 
   const hardCoverSizeKey = sizeKey === 'Unesco' ? 'Unesco' : cat;
   const hardCoverRate = isHardCover ? (HARD_COVER_RATES[hardCoverSizeKey] || 25_000) : 0;
-  const costPerBook = (pages * pageRate) + hardCoverRate;
+
+  const { pageRate, paperLabel, costPerBook } = computeBookPricing(
+    pages,
+    copies,
+    paperType,
+    printType,
+    cat,
+    isHardCover,
+    hardCoverRate,
+  );
   const totalPrintCost = copies * costPerBook;
 
-  const prepressServiceFee = 25_000;
-  const originalPrepressFee = 325_000;
+  const originalPrepressFee = 300_000;
 
   const addonItems: { name: string; price: number }[] = [];
   for (const name of params.addons || []) {
@@ -165,21 +198,24 @@ export function calculatePrice(params: PricingParams): PricingResult {
   }
 
   const addonsCost = addonItems.reduce((acc, curr) => acc + curr.price, 0);
-  const totalPrice = Math.max(BASE_PRICE, totalPrintCost + prepressServiceFee) + addonsCost;
+  const totalPrice = Math.max(BASE_PRICE, totalPrintCost) + addonsCost;
   const originalPrice = totalPrintCost + originalPrepressFee + addonsCost;
   const pricePerBook = Math.round(totalPrice / copies);
 
   const extraCopies = Math.max(0, copies - BASE_COPIES) * costPerBook;
   const extraPages = Math.min(copies, BASE_COPIES) * Math.max(0, pages - BASE_PAGES) * pageRate;
-  const sizeCost = Math.max(0, (pageRate - 250) * pages * copies) + (isHardCover ? hardCoverRate * copies : 0);
+  const sizeCost = Math.max(0, (pageRate - 300) * pages * copies) + (isHardCover ? hardCoverRate * copies : 0);
 
   const suggestions = findPriceSuggestions(
+    pages,
     copies,
-    costPerBook,
-    prepressServiceFee,
+    paperType,
+    printType,
+    cat,
+    isHardCover,
+    hardCoverRate,
     addonsCost,
     totalPrice,
-    pricePerBook,
     params.addons || [],
   );
 
@@ -206,73 +242,159 @@ export function calculatePrice(params: PricingParams): PricingResult {
   };
 }
 
-function findPriceSuggestions(
+function isValidCopyStep(n: number): boolean {
+  if (n < 5 || n > 1000) return false;
+  return n <= 50 ? n % 5 === 0 : n % 10 === 0;
+}
+
+function buildCopySuggestion(
+  targetCopies: number,
   currentCopies: number,
-  costPerBook: number,
-  prepressServiceFee: number,
+  newTotal: number,
+  totalPrice: number,
+  reason: 'tier_discount' | 'round_price',
+): PriceSuggestionCopies {
+  const diff = newTotal - totalPrice;
+  const addedCopies = targetCopies - currentCopies;
+  const newPricePerBook = Math.round(newTotal / targetCopies);
+  const formatId = (val: number) => 'Rp ' + Math.round(val).toLocaleString('id-ID');
+
+  if (diff < 0) {
+    return {
+      targetCopies,
+      addedCopies,
+      newTotal,
+      diff,
+      newPricePerBook,
+      badge: `Hemat ${formatId(Math.abs(diff))}`,
+      reason,
+      label: `Ambil ${targetCopies} eks (${formatId(newTotal)})`,
+      description: `Masuk harga diskon 50+ eks! Anda hemat ${formatId(Math.abs(diff))} dan dapat ${addedCopies} buku lebih banyak (${formatId(newPricePerBook)}/eks).`,
+    };
+  }
+
+  if (diff === 0) {
+    return {
+      targetCopies,
+      addedCopies,
+      newTotal,
+      diff,
+      newPricePerBook,
+      badge: `Bonus +${addedCopies} Buku`,
+      reason,
+      label: `Ambil ${targetCopies} eks (${formatId(newTotal)})`,
+      description: `Harga tetap ${formatId(newTotal)}, tapi masuk tier diskon sehingga dapat ${addedCopies} buku lebih banyak (${formatId(newPricePerBook)}/eks)!`,
+    };
+  }
+
+  if (reason === 'tier_discount') {
+    return {
+      targetCopies,
+      addedCopies,
+      newTotal,
+      diff,
+      newPricePerBook,
+      badge: 'Diskon 50+ Eks',
+      reason,
+      label: `Naik ke ${targetCopies} eks (${formatId(newTotal)})`,
+      description: `Cukup tambah +${formatId(diff)} untuk dapat ${addedCopies} buku lagi (masuk tarif diskon, hemat jadi ${formatId(newPricePerBook)}/eks)!`,
+    };
+  }
+
+  return {
+    targetCopies,
+    addedCopies,
+    newTotal,
+    diff,
+    newPricePerBook,
+    badge: `Genap ${formatId(newTotal)}`,
+    reason,
+    label: `Tambah jadi ${targetCopies} eks (${formatId(newTotal)})`,
+    description: `Cukup tambah +${formatId(diff)} untuk dapat ${addedCopies} buku lagi (total pas ${formatId(newTotal)}). Biaya per buku jadi lebih hemat ${formatId(newPricePerBook)}/eks!`,
+  };
+}
+
+function findPriceSuggestions(
+  pages: number,
+  currentCopies: number,
+  paperType: string,
+  printType: 'BW' | 'FC',
+  cat: string,
+  isHardCover: boolean,
+  hardCoverRate: number,
   addonsCost: number,
   totalPrice: number,
-  currentPricePerBook: number,
   currentAddons: string[],
 ): PriceSuggestions | undefined {
   const isOdd = totalPrice % 50_000 !== 0;
-  if (!isOdd) return undefined;
-
-  const presetChips = [10, 25, 50, 100];
-  const candidates: number[] = [];
-
-  // 1. Presets > current
-  for (const p of presetChips) {
-    if (p > currentCopies) candidates.push(p);
-  }
-
-  // 2. Multiples of 5 > current (up to +30)
-  for (let n = currentCopies + 1; n <= Math.min(1000, currentCopies + 30); n++) {
-    if (n % 5 === 0 && !candidates.includes(n)) candidates.push(n);
-  }
-
-  // 3. Small increments > current (up to +5)
-  for (let n = currentCopies + 1; n <= Math.min(1000, currentCopies + 5); n++) {
-    if (!candidates.includes(n)) candidates.push(n);
-  }
 
   let bestCopy: PriceSuggestionCopies | undefined;
-  let bestCopyScore = -Infinity;
 
-  for (const c of candidates) {
-    const candTotal = Math.max(BASE_PRICE, (c * costPerBook) + prepressServiceFee) + addonsCost;
-    if (candTotal % 50_000 === 0) {
-      const isPreset = presetChips.includes(c);
-      const isMultipleOf100k = candTotal % 100_000 === 0;
-      const isMultipleOf5 = c % 5 === 0;
+  // 1. Smart BW Tier-Discount Suggestion (when < 50 copies and upgrading to 50 is cheaper or high-value)
+  if (printType === 'BW' && currentCopies < 50) {
+    const { costPerBook: cost50 } = computeBookPricing(
+      pages,
+      50,
+      paperType,
+      printType,
+      cat,
+      isHardCover,
+      hardCoverRate,
+    );
+    const total50 = Math.max(BASE_PRICE, 50 * cost50) + addonsCost;
+    const isCheaperOrSame = total50 <= totalPrice;
+    const isNearThresholdWithLowDelta = currentCopies >= 30 && (total50 - totalPrice) <= totalPrice * 0.25;
 
-      let score = 0;
-      if (isPreset) score += 500;
-      if (isMultipleOf100k) score += 300;
-      if (isMultipleOf5) score += 150;
-      score -= (c - currentCopies) * 5;
+    if (isCheaperOrSame || isNearThresholdWithLowDelta) {
+      bestCopy = buildCopySuggestion(50, currentCopies, total50, totalPrice, 'tier_discount');
+    }
+  }
 
-      if (score > bestCopyScore) {
-        bestCopyScore = score;
-        const diff = candTotal - totalPrice;
-        const addedCopies = c - currentCopies;
-        const newPricePerBook = Math.round(candTotal / c);
-        const formatId = (val: number) => 'Rp ' + Math.round(val).toLocaleString('id-ID');
+  // 2. Odd-price rounding copy suggestion (only if no tier-discount suggestion was chosen)
+  if (!bestCopy && isOdd) {
+    const presetChips = [10, 25, 50, 100];
+    const candidates: number[] = [];
 
-        bestCopy = {
-          targetCopies: c,
-          addedCopies,
-          newTotal: candTotal,
-          diff,
-          newPricePerBook,
-          label: `Tambah jadi ${c} eks (${formatId(candTotal)})`,
-          description: `Cukup tambah +${formatId(diff)} untuk dapat ${addedCopies} buku lagi (total pas ${formatId(candTotal)}). Biaya per buku jadi lebih hemat ${formatId(newPricePerBook)}/eks!`,
-        };
+    for (const p of presetChips) {
+      if (p > currentCopies) candidates.push(p);
+    }
+    for (let n = currentCopies + 1; n <= Math.min(1000, currentCopies + 50); n++) {
+      if (isValidCopyStep(n) && !candidates.includes(n)) candidates.push(n);
+    }
+
+    let bestCopyScore = -Infinity;
+    for (const c of candidates) {
+      const { costPerBook: candCostPerBook } = computeBookPricing(
+        pages,
+        c,
+        paperType,
+        printType,
+        cat,
+        isHardCover,
+        hardCoverRate,
+      );
+      const candTotal = Math.max(BASE_PRICE, c * candCostPerBook) + addonsCost;
+      if (candTotal % 50_000 === 0) {
+        const isPreset = presetChips.includes(c);
+        const isMultipleOf100k = candTotal % 100_000 === 0;
+        const isMultipleOf5 = c % 5 === 0;
+
+        let score = 0;
+        if (candTotal <= totalPrice) score += 1000;
+        if (isPreset) score += 500;
+        if (isMultipleOf100k) score += 300;
+        if (isMultipleOf5) score += 150;
+        score -= (c - currentCopies) * 5;
+
+        if (score > bestCopyScore) {
+          bestCopyScore = score;
+          bestCopy = buildCopySuggestion(c, currentCopies, candTotal, totalPrice, 'round_price');
+        }
       }
     }
   }
 
-  // Add-on suggestions
+  // 3. Add-on suggestions (when price is odd)
   const CANDIDATE_ADDONS = [
     'Pembatas Buku Custom',
     'E-Sertifikat Penulis',
@@ -287,27 +409,29 @@ function findPriceSuggestions(
   let bestAddon: PriceSuggestionAddon | undefined;
   let bestAddonScore = -Infinity;
 
-  for (const name of CANDIDATE_ADDONS) {
-    if (currentAddons.includes(name)) continue;
-    const price = ADDON_PRICES[name];
-    if (typeof price !== 'number') continue;
+  if (isOdd) {
+    for (const name of CANDIDATE_ADDONS) {
+      if (currentAddons.includes(name)) continue;
+      const price = ADDON_PRICES[name];
+      if (typeof price !== 'number') continue;
 
-    const candTotal = totalPrice + price;
-    if (candTotal % 50_000 === 0) {
-      let score = 1000 - (price / 1000);
-      if (candTotal % 100_000 === 0) score += 200;
+      const candTotal = totalPrice + price;
+      if (candTotal % 50_000 === 0) {
+        let score = 1000 - (price / 1000);
+        if (candTotal % 100_000 === 0) score += 200;
 
-      if (score > bestAddonScore) {
-        bestAddonScore = score;
-        const formatId = (val: number) => 'Rp ' + Math.round(val).toLocaleString('id-ID');
-        bestAddon = {
-          addonName: name,
-          addonPrice: price,
-          newTotal: candTotal,
-          diff: price,
-          label: `Tambah ${name} (+${formatId(price)})`,
-          description: `Cukup tambah +${formatId(price)} agar total pas ${formatId(candTotal)} sekaligus mendapatkan ${name}.`,
-        };
+        if (score > bestAddonScore) {
+          bestAddonScore = score;
+          const formatId = (val: number) => 'Rp ' + Math.round(val).toLocaleString('id-ID');
+          bestAddon = {
+            addonName: name,
+            addonPrice: price,
+            newTotal: candTotal,
+            diff: price,
+            label: `Tambah ${name} (+${formatId(price)})`,
+            description: `Cukup tambah +${formatId(price)} agar total pas ${formatId(candTotal)} sekaligus mendapatkan ${name}.`,
+          };
+        }
       }
     }
   }

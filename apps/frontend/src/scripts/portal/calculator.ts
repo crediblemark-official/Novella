@@ -106,7 +106,7 @@ export async function updateCalculator() {
     const mobileSuggestionBadge = document.getElementById('mobile-suggestion-badge');
 
     const suggestions = pricing.suggestions;
-    const hasSuggestions = suggestions && suggestions.isOdd && (suggestions.copies || suggestions.addon);
+    const hasSuggestions = Boolean(suggestions && (suggestions.copies || suggestions.addon));
 
     if (suggestionBox && suggestionItems) {
       if (hasSuggestions) {
@@ -116,13 +116,15 @@ export async function updateCalculator() {
         let html = '';
         if (suggestions.copies) {
           const c = suggestions.copies;
+          const badgeText = c.badge || `Genap ${formatRp(c.newTotal)}`;
+          const titleText = c.diff <= 0 ? `Ambil ${c.targetCopies} eks` : `Tambah jadi ${c.targetCopies} eks`;
           html += `
             <div class="py-2.5 first:pt-0 last:pb-0 text-xs text-navy">
               <div class="flex items-start justify-between gap-2.5">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-extrabold text-xs text-navy">Tambah jadi ${c.targetCopies} eks</span>
-                    <span class="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-800">Genap ${formatRp(c.newTotal)}</span>
+                    <span class="font-extrabold text-xs text-navy">${titleText}</span>
+                    <span class="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-800">${badgeText}</span>
                   </div>
                   <p class="text-[11px] text-slate-600 mt-1 leading-snug">
                     ${c.description}

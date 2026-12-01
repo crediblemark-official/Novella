@@ -66,12 +66,11 @@ describe('Novella.id Full End-to-End API Integration', () => {
     );
     expect(res.status).toBe(200);
     const calc = (await res.json()) as any;
-    // Cetak 25 eks @ 150 hal (Unesco rate 250): 25 * (150 * 250) = 937.500
-    // Prepress service: 25.000
+    // Cetak 25 eks @ 150 hal (Unesco BW bp57 normal rate 300): 25 * (150 * 300) = 1.125.000
     // Addons: 75.000 (ISBN) + 50.000 (Layout) = 125.000
-    // Total: 937.500 + 25.000 + 125.000 = 1.087.500
-    expect(calc.totalPrice).toBe(1_087_500);
-    expect(calc.pricePerBook).toBe(Math.round(1_087_500 / 25));
+    // Total: 1.125.000 + 125.000 = 1.250.000
+    expect(calc.totalPrice).toBe(1_250_000);
+    expect(calc.pricePerBook).toBe(Math.round(1_250_000 / 25));
   });
 
   it('4. POST /api/upload uploads a manuscript file and validates file size/type', async () => {

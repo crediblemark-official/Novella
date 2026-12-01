@@ -38,34 +38,36 @@ export function bindCalculatorEvents() {
     });
   });
 
+  const snapCopyStep = (val: number) => {
+    const clamped = Math.max(5, Math.min(1000, Math.round(val || 5)));
+    return clamped <= 50
+      ? Math.max(5, Math.round(clamped / 5) * 5)
+      : Math.min(1000, Math.round(clamped / 10) * 10);
+  };
+
   inputCopies?.addEventListener('input', () => {
     calcState.copies = Math.max(5, Math.min(1000, Math.round(Number(inputCopies.value) || 5)));
     syncChips('.copy-chip', 'data-val', calcState.copies);
     updateCalculator();
   });
   inputCopies?.addEventListener('blur', () => {
+    calcState.copies = snapCopyStep(Number(inputCopies.value) || 5);
     inputCopies.value = String(calcState.copies);
+    syncChips('.copy-chip', 'data-val', calcState.copies);
+    updateCalculator();
   });
 
   document.getElementById('btn-copy-minus')?.addEventListener('click', () => {
-    let next = calcState.copies;
-    if (next > 50) next -= 10;
-    else if (next === 50) next = 25;
-    else if (next === 25) next = 10;
-    else next = 5;
-    calcState.copies = Math.max(5, next);
+    const curr = snapCopyStep(calcState.copies);
+    calcState.copies = curr > 50 ? curr - 10 : Math.max(5, curr - 5);
     if (inputCopies) inputCopies.value = String(calcState.copies);
     syncChips('.copy-chip', 'data-val', calcState.copies);
     updateCalculator();
   });
 
   document.getElementById('btn-copy-plus')?.addEventListener('click', () => {
-    let next = calcState.copies;
-    if (next < 10) next = 10;
-    else if (next < 25) next = 25;
-    else if (next < 50) next = 50;
-    else next += 10;
-    calcState.copies = Math.min(1000, next);
+    const curr = snapCopyStep(calcState.copies);
+    calcState.copies = curr >= 50 ? Math.min(1000, curr + 10) : curr + 5;
     if (inputCopies) inputCopies.value = String(calcState.copies);
     syncChips('.copy-chip', 'data-val', calcState.copies);
     updateCalculator();
