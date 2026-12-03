@@ -99,10 +99,6 @@ import CatalogLayout from '../layouts/CatalogLayout.astro';
               <dd id="detail-size" class="font-bold text-navy"></dd>
             </div>
             <div class="flex items-center justify-between gap-2 py-2">
-              <dt class="font-semibold text-slate-500">ISBN</dt>
-              <dd id="detail-isbn" class="font-mono font-bold text-navy"></dd>
-            </div>
-            <div class="flex items-center justify-between gap-2 py-2">
               <dt class="font-semibold text-slate-500">Tahun Terbit</dt>
               <dd id="detail-year" class="font-mono font-bold text-navy"></dd>
             </div>
@@ -265,7 +261,6 @@ import CatalogLayout from '../layouts/CatalogLayout.astro';
 
           (document.getElementById('detail-pages') as HTMLElement).textContent = `${book.pages} hal`;
           (document.getElementById('detail-size') as HTMLElement).textContent = book.bookSize;
-          (document.getElementById('detail-isbn') as HTMLElement).textContent = book.isbn || 'Proses';
           (document.getElementById('detail-year') as HTMLElement).textContent = book.publishedYear ? String(book.publishedYear) : '—';
           (document.getElementById('detail-price') as HTMLElement).textContent = formatPrice(book.price);
 

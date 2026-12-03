@@ -35,7 +35,7 @@ const showPublicShowcase = false;
             Terbit dan cetak buku Karya Sastra seharga sempol di area Cafe
             Malioboro. Mulai dari harga diskon{" "}
             <strong class="text-amber-300">Rp 150.000</strong> untuk 5 eksemplar
-            buku dan sudah termasuk ISBN, Layout &amp; Cover Buku. Dengan
+            buku dan sudah termasuk Layout &amp; Cover Buku. Dengan
             transaksi yang transparan untuk karya pelajar, mahasiswa, ibu rumah
             tangga hingga masyarakat akar rumput. Penerbit Novella memiliki
             dukungan Customer Servis yang ramah lagi penyabar.
@@ -367,6 +367,36 @@ const showPublicShowcase = false;
     </div>
   </section>
 
+  <!-- Section Katalog Buku / Karya Terbitan Terbaru (Dinamis dari /api/books) -->
+  <section id="buku-terbit" class="hidden border-t border-slate-200/80 bg-white py-14 sm:py-16">
+    <div class="mx-auto max-w-[1088px] px-4 sm:px-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full border border-navy/20 bg-navy/5 px-3 py-1 text-xs font-extrabold text-navy">
+            Katalog Buku
+          </span>
+          <h2 class="mt-2.5 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+            Karya Terbitan Terbaru
+          </h2>
+          <p class="mt-1 text-sm text-slate-600 sm:text-base">
+            Buku-buku karya penulis Nusantara yang telah terbit bersama Novella.id.
+          </p>
+        </div>
+        <a
+          id="katalog-all-link"
+          href="https://buku.novella.id"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex w-fit items-center gap-1.5 rounded-full border border-navy/20 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-extrabold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+        >
+          <span>Lihat Semua Katalog</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div id="books-grid" class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-5"></div>
+    </div>
+  </section>
+
   {showPublicShowcase && (
     <>
       <!-- Section Testimoni Penulis (Dinamis dari /api/testimonials) -->
@@ -440,24 +470,98 @@ const showPublicShowcase = false;
   <script is:inline>
     (function () {
       document.addEventListener("DOMContentLoaded", () => {
-        // Dynamic Testimonials loader (Katalog Buku dipisahkan ke subdomain buku.novella.id)
+        // Dynamic Books & Testimonials loader
         (async () => {
+          const booksSection = document.getElementById("buku-terbit");
           const testiSection = document.getElementById("testimoni");
-          if (!testiSection) return;
-          const apiBase =
-            typeof window !== "undefined" && window.location.port === "4321"
-              ? "http://localhost:3001/api"
-              : "/api";
+          if (!booksSection && !testiSection) return;
+          const isLocalDev =
+            typeof window !== "undefined" && window.location.port === "4321";
+          const apiBase = isLocalDev ? "http://localhost:3001/api" : "/api";
+          const katalogOrigin = isLocalDev
+            ? "http://localhost:4322"
+            : "https://buku.novella.id";
 
-          try {
-            const tRes = await fetch(`${apiBase}/testimonials`);
-            if (tRes.ok) {
-              const testimonials = await tRes.json();
-              const grid = document.getElementById("testimonials-grid");
-              if (grid && testimonials.length > 0) {
-                grid.innerHTML = testimonials
-                  .map(
-                    (t) => `
+          const katalogAllLink = document.getElementById("katalog-all-link");
+          if (katalogAllLink) {
+            katalogAllLink.setAttribute("href", katalogOrigin);
+          }
+
+          const escapeHtml = (str) =>
+            String(str || "")
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;");
+
+          const formatPrice = (price) => {
+            if (!price || price <= 0) return "Hubungi Redaksi";
+            return "Rp " + Number(price).toLocaleString("id-ID");
+          };
+
+          if (booksSection) {
+            try {
+              const bRes = await fetch(`${apiBase}/books`);
+              if (bRes.ok) {
+                const books = await bRes.json();
+                const grid = document.getElementById("books-grid");
+                if (grid && Array.isArray(books) && books.length > 0) {
+                  grid.innerHTML = books
+                    .slice(0, 8)
+                    .map((b) => {
+                      const slug = b.slug || String(b.id);
+                      const coverMarkup = b.coverUrl
+                        ? `<img src="${escapeHtml(b.coverUrl)}" alt="Sampul ${escapeHtml(b.title)}" class="aspect-[3/4] w-full object-cover" loading="lazy" />`
+                        : `<div class="aspect-[3/4] w-full bg-gradient-to-br from-[#0D1C3D] via-navy to-slate-800 p-4 text-white flex flex-col justify-between relative overflow-hidden">
+                            <span class="relative text-[10px] font-extrabold text-orange uppercase tracking-wider truncate">${escapeHtml(b.category)}</span>
+                            <p class="relative font-literary text-base sm:text-lg font-bold italic leading-snug line-clamp-3">${escapeHtml(b.title)}</p>
+                            <div class="relative flex items-center justify-between gap-1 text-[10px] text-slate-300 border-t border-white/15 pt-2">
+                              <span class="truncate">${escapeHtml(b.authorName)}</span>
+                              <span class="font-mono shrink-0">${b.pages}h</span>
+                            </div>
+                          </div>`;
+                      return `
+                        <a
+                          href="${katalogOrigin}/buku?slug=${encodeURIComponent(slug)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:border-navy/40 hover:shadow-sm active:scale-[0.99] flex flex-col justify-between"
+                        >
+                          <div>
+                            ${coverMarkup}
+                            <div class="p-3.5 pb-2 space-y-1">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange truncate">${escapeHtml(b.category)}</span>
+                                <span class="font-mono text-[10px] text-slate-500 shrink-0">${b.pages}h · ${escapeHtml(b.bookSize)}</span>
+                              </div>
+                              <h3 class="text-sm font-extrabold text-navy group-hover:text-orange transition-colors line-clamp-2">${escapeHtml(b.title)}</h3>
+                              <p class="text-xs font-medium text-slate-500 truncate">${escapeHtml(b.authorName)}</p>
+                            </div>
+                          </div>
+                          <div class="px-3.5 pb-3.5 pt-2.5 flex items-center justify-between border-t border-slate-100">
+                            <span class="font-mono text-xs font-extrabold text-navy">${formatPrice(b.price)}</span>
+                            <span class="text-[11px] font-bold text-orange">Detail &rarr;</span>
+                          </div>
+                        </a>
+                      `;
+                    })
+                    .join("");
+                  booksSection.classList.remove("hidden");
+                }
+              }
+            } catch {}
+          }
+
+          if (testiSection) {
+            try {
+              const tRes = await fetch(`${apiBase}/testimonials`);
+              if (tRes.ok) {
+                const testimonials = await tRes.json();
+                const grid = document.getElementById("testimonials-grid");
+                if (grid && testimonials.length > 0) {
+                  grid.innerHTML = testimonials
+                    .map(
+                      (t) => `
                   <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
                     <p class="font-literary text-xs italic leading-relaxed text-slate-700">"${t.quote}"</p>
                     <div class="mt-5 border-t border-slate-100 pt-3">
@@ -466,12 +570,13 @@ const showPublicShowcase = false;
                     </div>
                   </div>
                 `,
-                  )
-                  .join("");
-                testiSection.classList.remove("hidden");
+                    )
+                    .join("");
+                  testiSection.classList.remove("hidden");
+                }
               }
-            }
-          } catch {}
+            } catch {}
+          }
         })();
       });
     })();
