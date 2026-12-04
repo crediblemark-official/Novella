@@ -1,9 +1,7 @@
 services:
   web:
     image: ghcr.io/crediblemark-official/novella:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
+    pull_policy: always
     container_name: novella-web
     restart: unless-stopped
     expose:
