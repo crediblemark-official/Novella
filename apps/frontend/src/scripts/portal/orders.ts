@@ -115,7 +115,7 @@ export async function loadBankAccounts() {
     const qrisDownload = document.getElementById('payment-qris-download') as HTMLAnchorElement | null;
     if (qrisBox && qrisImg && data.qrisImageUrl) {
       qrisImg.src = data.qrisImageUrl;
-      if (qrisMerchant) qrisMerchant.textContent = data.qrisMerchantName || 'Novella.id';
+      if (qrisMerchant) qrisMerchant.textContent = data.qrisMerchantName || 'Penerbit Novella';
       if (qrisDownload) qrisDownload.href = data.qrisImageUrl;
       qrisBox.classList.remove('hidden');
     } else if (qrisBox) {
@@ -124,7 +124,7 @@ export async function loadBankAccounts() {
 
     const waFab = document.getElementById('portal-wa-fab') as HTMLAnchorElement | null;
     if (waFab && data.adminWa) {
-      const msg = encodeURIComponent('Halo Admin Novella.id, saya sedang berada di Portal Simulasi Harga dan ingin berkonsultasi.');
+      const msg = encodeURIComponent('Halo Admin Novella, saya sedang berada di Portal Simulasi Harga dan ingin berkonsultasi.');
       waFab.href = `https://wa.me/${data.adminWa}?text=${msg}`;
     }
   } catch {}
@@ -149,7 +149,7 @@ export async function loadAuthorOrders() {
     historyList.innerHTML = orders.map((o: any) => {
       const isConsulting = o.status === 'Menunggu Konsultasi' || o.status === 'Menunggu Verifikasi';
       const statusBadge = isConsulting ? 'bg-amber-100 text-amber-800' : o.status === 'Diproses' ? 'bg-blue-100 text-blue-800' : o.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
-      const waFollowupText = encodeURIComponent(`Halo Redaksi Novella.id, saya ingin menanyakan progres naskah saya "${o.bookTitle}" (Kode: ${o.orderCode}). Terima kasih!`);
+      const waFollowupText = encodeURIComponent(`Halo Redaksi Novella, saya ingin menanyakan progres naskah saya "${o.bookTitle}" (Kode: ${o.orderCode}). Terima kasih!`);
       const waFollowupUrl = `https://wa.me/${cachedAdminWa}?text=${waFollowupText}`;
 
       const trackingHtml = o.shippingTrackingNumber ? `<div class="mt-1 text-[10px] font-bold text-emerald-700">Resi ${o.shippingCourier || 'Ekspedisi'}: <span class="font-mono">${o.shippingTrackingNumber}</span></div>` : '';

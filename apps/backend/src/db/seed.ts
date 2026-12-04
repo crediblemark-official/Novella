@@ -26,7 +26,7 @@ export async function runSeed() {
       emailVerified: true,
       image: 'AD',
       phone: '081995100401',
-      address: 'Kantor Redaksi Novella.id, Paingan, Maguwoharjo, Sleman, D.I. Yogyakarta',
+      address: 'Kantor Redaksi Penerbit Novella, Paingan, Maguwoharjo, Sleman, D.I. Yogyakarta',
       role: 'admin',
       createdAt: now,
       updatedAt: now,
@@ -164,7 +164,7 @@ export async function runSeed() {
   ]);
 
   await db.insert(testimonials).values([
-    { authorName: 'Ahmad R.', roleOrCity: 'Pelajar SMA, Jakarta', quote: 'Di Novella.id cuma Rp 150 ribu sudah dapat 5 eksemplar, adminnya ramah banget membantu!', rating: 5, isActive: true },
+    { authorName: 'Ahmad R.', roleOrCity: 'Pelajar SMA, Jakarta', quote: 'Di Penerbit Novella cuma Rp 150 ribu sudah dapat 5 eksemplar, adminnya ramah banget membantu!', rating: 5, isActive: true },
     { authorName: 'Dewi Anggraini', roleOrCity: 'Mahasiswi Sastra, Yogyakarta', quote: 'Proses mandirinya cepat, kalkulatornya transparan dan ada opsi ISBN resmi.', rating: 5, isActive: true },
     { authorName: 'Siti Rahma', roleOrCity: 'Ibu Rumah Tangga, Surakarta', quote: 'Akhirnya bisa menghadiahkan buku cetak berwujud nyata untuk anak cucu.', rating: 5, isActive: true },
   ]);

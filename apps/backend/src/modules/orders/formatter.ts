@@ -18,7 +18,7 @@ export function formatWaMessage(order: {
   const addonsStr = order.addons.length > 0 ? order.addons.join(', ') : '-';
 
   const text =
-`Halo Redaksi Penerbit Novella.id, 
+`Halo Redaksi Penerbit Novella, 
 saya ${order.authorName} bermaksud menerbitkan buku. Dengan kode Pesanan: ${order.orderCode} 
 
 Dengan rincian sebagai berikut :

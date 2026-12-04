@@ -61,7 +61,7 @@ export const adminModule = new Elysia({ prefix: '/api/admin' })
             emailVerified: true,
             image: 'AD',
             phone: '081234567890',
-            address: 'Kantor Redaksi Novella.id, Maguwoharjo, Sleman, D.I. Yogyakarta',
+            address: 'Kantor Redaksi Penerbit Novella, Maguwoharjo, Sleman, D.I. Yogyakarta',
             role: 'admin',
             createdAt: now,
             updatedAt: now,

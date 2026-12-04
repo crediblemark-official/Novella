@@ -63,7 +63,7 @@ export const BASE_COPIES = 5;
 export const BASE_PAGES = 100;
 export const STANDARD_SPECS = 'Sudah Termasuk: ISBN Resmi, Desain Cover, Layout Naskah, Soft Cover Ivory 230/260 gr, Lem Panas Kuat, Bookmark, Wrapping & Packing';
 
-// Matriks Resmi Tarif Cetak per Halaman Novella.id
+// Matriks Resmi Tarif Cetak per Halaman Penerbit Novella
 export const NOVELLA_PRINT_RATES: Record<string, Record<string, { standard: number; premium: number }>> = {
   BW: {
     'A6': { standard: 130, premium: 130 },
@@ -106,7 +106,7 @@ export const BOOK_SIZES: Record<string, { label: string; dimension: string; rate
   'A4': { label: 'A4', dimension: '21 × 29.7 cm', ratePerCopy: 5_000 },
 };
 
-// Daftar Add-on Resmi Penerbit Novella.id Sesuai Ketentuan Redaksi
+// Daftar Add-on Resmi Penerbit Novella Sesuai Ketentuan Redaksi
 export const ADDON_PRICES: Record<string, number> = {
   'E-Sertifikat': 10_000,
   'E-Sertifikat Penulis': 10_000,

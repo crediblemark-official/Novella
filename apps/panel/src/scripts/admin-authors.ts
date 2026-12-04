@@ -41,7 +41,7 @@ function renderAuthorsTable(query = ''): void {
   tbody.innerHTML = list.map((a: any) => {
     const rawPhone = String(a.phone || '');
     const waPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : rawPhone;
-    const waMsg = encodeURIComponent(`Halo Kak ${a.name}, kami dari tim redaksi Novella.id. Ada yang bisa kami bantu seputar penerbitan naskah?`);
+    const waMsg = encodeURIComponent(`Halo Kak ${a.name}, kami dari tim redaksi Penerbit Novella. Ada yang bisa kami bantu seputar penerbitan naskah?`);
     const waUrl = `https://wa.me/${waPhone}?text=${waMsg}`;
     return `
       <tr class="hover:bg-slate-50/70 transition-colors align-middle">

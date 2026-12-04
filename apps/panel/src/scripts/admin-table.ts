@@ -23,7 +23,7 @@ export function renderOrderRow(o: any): string {
 
   const rawPhone = String(o.authorPhone || '');
   const waPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : rawPhone;
-  const waMsg = encodeURIComponent(`Halo Kak ${o.authorName}, salam hangat dari Redaksi Novella.id terkait pesanan "${o.bookTitle}" (${o.orderCode}).`);
+  const waMsg = encodeURIComponent(`Halo Kak ${o.authorName}, salam hangat dari Redaksi Penerbit Novella terkait pesanan "${o.bookTitle}" (${o.orderCode}).`);
   const waUrl = `https://wa.me/${waPhone}?text=${waMsg}`;
   const apiBase = typeof window !== 'undefined' && window.location.port === '4321' ? 'http://localhost:3001/api' : '/api';
 
